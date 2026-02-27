@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - MediFind</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'], },
+                    colors: {
+                        primary: '#0ea5e9',
+                        'primary-dark': '#0284c7',
+                        'primary-light': '#e0f2fe',
+                        secondary: '#0f172a',
+                        surface: '#f8fafc',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f1f5f9; }
+    </style>
+</head>
+<body class="text-slate-800 font-sans antialiased min-h-screen flex">
+
+    <!-- Left Side: Branding/Image (Hidden on mobile) -->
+    <div class="hidden lg:flex w-1/2 bg-primary relative items-center justify-center overflow-hidden">
+        <!-- Decorative background elements -->
+        <div class="absolute inset-0 opacity-10">
+            <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <defs><pattern id="a" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="2" fill="#ffffff"/></pattern></defs>
+                <rect width="100%" height="100%" fill="url(#a)"/>
+            </svg>
+        </div>
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
+
+        <!-- Branding Content -->
+        <div class="relative z-10 text-white p-12 max-w-lg text-center">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white/20 backdrop-blur-md mb-8 shadow-xl">
+                <i class="fa-solid fa-house-medical text-4xl"></i>
+            </div>
+            <h1 class="text-5xl font-extrabold mb-6 tracking-tight leading-tight">Your Health, <br>Our Priority.</h1>
+            <p class="text-primary-light text-lg font-medium leading-relaxed">Join MediFind to easily discover top-rated hospitals, book specialists, and manage your health journey in one place.</p>
+        </div>
+    </div>
+
+    <!-- Right Side: Login Form -->
+    <div class="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-12 relative">
+        
+        <!-- Back to home button -->
+        <a href="index.html" class="absolute top-8 left-8 text-slate-400 hover:text-primary transition-colors flex items-center gap-2 font-bold text-sm">
+            <i class="fa-solid fa-arrow-left"></i> Back to Home
+        </a>
+
+        <div class="w-full max-w-md">
+            <!-- Mobile Logo (visible only on small screens) -->
+            <div class="lg:hidden flex items-center gap-2 text-primary mb-8 justify-center">
+                <i class="fa-solid fa-house-medical text-3xl"></i>
+                <span class="font-bold text-2xl text-secondary tracking-tight">MediFind</span>
+            </div>
+
+            <!-- Header -->
+            <div class="mb-10 text-center lg:text-left">
+                <h2 class="text-3xl font-bold text-secondary mb-2">Welcome Back</h2>
+                <p class="text-slate-500 font-medium">Please enter your details to sign in.</p>
+            </div>
+
+            <!-- Alert Box (Hidden by default) -->
+            <div id="error-alert" class="hidden bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm font-bold mb-6 flex items-center gap-3">
+                <i class="fa-solid fa-circle-exclamation text-lg"></i>
+                <span id="error-message">Invalid credentials.</span>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-6">
+                
+                <!-- Email Input -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Email Address</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-regular fa-envelope"></i>
+                        </div>
+                        <input type="email" id="email" required value="user@example.com" placeholder="Enter your email" 
+                            class="w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary focus:bg-white transition-all outline-none text-sm font-medium">
+                    </div>
+                </div>
+
+                <!-- Password Input -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-sm font-bold text-slate-700">Password</label>
+                        <a href="#" class="text-sm font-bold text-primary hover:text-primary-dark transition-colors">Forgot Password?</a>
+                    </div>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-lock"></i>
+                        </div>
+                        <input type="password" id="password" required value="password123" placeholder="Enter your password" 
+                            class="w-full pl-11 pr-12 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary focus:bg-white transition-all outline-none text-sm font-medium">
+                        <!-- Toggle Password Visibility -->
+                        <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-primary transition-colors">
+                            <i id="eye-icon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember Me -->
+                <div class="flex items-center">
+                    <input type="checkbox" id="remember" class="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary cursor-pointer">
+                    <label for="remember" class="ml-2 block text-sm font-medium text-slate-600 cursor-pointer">Remember me for 30 days</label>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="submit-btn" class="w-full bg-primary hover:bg-primary-dark text-white py-3.5 rounded-xl text-sm font-bold transition-all shadow-md shadow-primary/20 flex items-center justify-center gap-2">
+                    <span>Sign In</span>
+                    <i id="submit-icon" class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+            <!-- Sign Up Link -->
+            <p class="mt-8 text-center text-sm font-medium text-slate-500">
+                Don't have an account? <a href="#" class="text-primary font-bold hover:underline">Create an account</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Toggle Password Visibility
+        function togglePassword() {
+            const pwdInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eye-icon');
+            
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                pwdInput.type = 'password';
+                eyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        // Handle Login Submission
+        async function handleLogin(e) {
+            e.preventDefault(); // Prevent default form submission
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            // UI Elements
+            const btn = document.getElementById('submit-btn');
+            const btnText = btn.querySelector('span');
+            const btnIcon = document.getElementById('submit-icon');
+            const alertBox = document.getElementById('error-alert');
+            const alertMsg = document.getElementById('error-message');
+
+            // Hide previous errors
+            alertBox.classList.add('hidden');
+
+            // Set Loading State
+            btn.disabled = true;
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+            btnText.innerText = 'Signing In...';
+            btnIcon.className = 'fa-solid fa-spinner fa-spin';
+
+            try {
+                // Send request to Java Spring Boot Backend
+                const response = await fetch('http://localhost:8080/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email: email, password: password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    // Success! Save token (typically in localStorage or cookies)
+                    localStorage.setItem('medifind_token', data.token);
+                    localStorage.setItem('medifind_user', email);
+                    
+                    // Show success state briefly
+                    btn.classList.replace('bg-primary', 'bg-green-500');
+                    btn.classList.replace('hover:bg-primary-dark', 'hover:bg-green-600');
+                    btnText.innerText = 'Success! Redirecting...';
+                    btnIcon.className = 'fa-solid fa-check';
+                    
+                    // Redirect to the dashboard / homepage
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1000);
+
+                } else {
+                    // Backend returned an error (e.g. 401 Unauthorized)
+                    throw new Error(data.message || 'Invalid credentials');
+                }
+
+            } catch (error) {
+                console.error("Login failed:", error);
+                
+                // Show Error Alert
+                alertMsg.innerText = error.message === 'Failed to fetch' 
+                    ? 'Cannot connect to backend server. Make sure Java is running on port 8080.' 
+                    : error.message;
+                alertBox.classList.remove('hidden');
+
+                // Reset Button State
+                btn.disabled = false;
+                btn.classList.remove('opacity-80', 'cursor-not-allowed');
+                btnText.innerText = 'Sign In';
+                btnIcon.className = 'fa-solid fa-arrow-right';
+                
+                // Shake animation for error
+                alertBox.classList.add('animate-pulse');
+                setTimeout(() => alertBox.classList.remove('animate-pulse'), 500);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management & Appointment Finder</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#0ea5e9', // Sky blue
+                        'primary-dark': '#0284c7',
+                        'primary-light': '#e0f2fe',
+                        secondary: '#0f172a',
+                        surface: '#f8fafc',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f1f5f9; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Custom range slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #0ea5e9;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2 text-primary">
+                    <i class="fa-solid fa-house-medical text-2xl"></i>
+                    <span class="font-bold text-xl text-secondary tracking-tight">MediFind</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-primary font-bold border-b-2 border-primary h-16 flex items-center transition-colors">Hospitals</a>
+                    <a href="doctors.html" class="text-slate-600 hover:text-primary font-medium transition-colors">Doctors</a>
+                    <a href="appointments.html" class="text-slate-600 hover:text-primary font-medium transition-colors">My Appointments</a>
+                    <a href="login.html" class="text-slate-600 hover:text-primary font-medium transition-colors">Login</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="text-slate-500 hover:text-primary transition-colors">
+                        <i class="fa-regular fa-bell text-xl"></i>
+                    </button>
+                    <div class="w-8 h-8 rounded-full bg-slate-200 border-2 border-white shadow-sm overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop" alt="User">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Sidebar: Filters (Left) -->
+        <aside class="w-full lg:w-72 flex-shrink-0 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 h-fit sticky top-24">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-lg font-bold text-secondary">Filters</h2>
+                <button onclick="resetFilters()" class="text-sm font-medium text-primary hover:text-primary-dark">Reset All</button>
+            </div>
+
+            <!-- Filter: Availability -->
+            <div class="mb-6">
+                <h3 class="text-sm font-bold text-slate-700 mb-3 uppercase tracking-wider">Availability</h3>
+                <div class="space-y-3">
+                    <label class="flex items-center gap-3 cursor-pointer group">
+                        <input type="checkbox" id="filter-today" class="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary" onchange="applyFilters()">
+                        <span class="text-sm text-slate-600 group-hover:text-slate-900 transition-colors">Available Today</span>
+                    </label>
+                    <label class="flex items-center gap-3 cursor-pointer group">
+                        <input type="checkbox" id="filter-24-7" class="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary" onchange="applyFilters()">
+                        <span class="text-sm text-slate-600 group-hover:text-slate-900 transition-colors">24/7 Emergency</span>
+                    </label>
+                </div>
+            </div>
+            
+            <hr class="border-slate-100 my-6">
+
+            <!-- Filter: Medical Specialty -->
+            <div class="mb-6">
+                <h3 class="text-sm font-bold text-slate-700 mb-3 uppercase tracking-wider">Specialty</h3>
+                <div class="space-y-3" id="specialty-filters">
+                    <label class="flex items-center gap-3 cursor-pointer group">
+                        <input type="radio" name="specialty" value="All" checked class="w-4 h-4 border-slate-300 text-primary focus:ring-primary" onchange="applyFilters()">
+                        <span class="text-sm text-slate-600 group-hover:text-slate-900 transition-colors">All Specialties</span>
+                    </label>
+                    <label class="flex items-center gap-3 cursor-pointer group">
+                        <input type="radio" name="specialty" value="Cardiology" class="w-4 h-4 border-slate-300 text-primary focus:ring-primary" onchange="applyFilters()">
+                        <span class="text-sm text-slate-600 group-hover:text-slate-900 transition-colors">Cardiology</span>
+                    </label>
+                    <label class="flex items-center gap-3 cursor-pointer group">
+                        <input type="radio" name="specialty" value="Orthopedics" class="w-4 h-4 border-slate-300 text-primary focus:ring-primary" onchange="applyFilters()">
+                        <span class="text-sm text-slate-600 group-hover:text-slate-900 transition-colors">Orthopedics</span>
+                    </label>
+                    <label class="flex items-center gap-3 cursor-pointer group">
+                        <input type="radio" name="specialty" value="Pediatrics" class="w-4 h-4 border-slate-300 text-primary focus:ring-primary" onchange="applyFilters()">
+                        <span class="text-sm text-slate-600 group-hover:text-slate-900 transition-colors">Pediatrics</span>
+                    </label>
+                    <label class="flex items-center gap-3 cursor-pointer group">
+                        <input type="radio" name="specialty" value="Neurology" class="w-4 h-4 border-slate-300 text-primary focus:ring-primary" onchange="applyFilters()">
+                        <span class="text-sm text-slate-600 group-hover:text-slate-900 transition-colors">Neurology</span>
+                    </label>
+                </div>
+            </div>
+
+            <hr class="border-slate-100 my-6">
+
+            <!-- Filter: Rating -->
+            <div class="mb-6">
+                <h3 class="text-sm font-bold text-slate-700 mb-3 uppercase tracking-wider">Minimum Rating</h3>
+                <div class="flex items-center gap-1 mb-2">
+                    <span class="text-yellow-400 text-sm"><i class="fa-solid fa-star"></i></span>
+                    <span id="rating-display" class="font-bold text-sm">3.0+</span>
+                </div>
+                <input type="range" id="filter-rating" min="1" max="5" step="0.5" value="3" oninput="document.getElementById('rating-display').innerText = this.value + '+'; applyFilters()">
+            </div>
+
+            <hr class="border-slate-100 my-6">
+
+            <!-- Filter: Budget Range -->
+            <div>
+                <h3 class="text-sm font-bold text-slate-700 mb-3 uppercase tracking-wider">Budget Range</h3>
+                <div class="grid grid-cols-3 gap-2">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="budget" value="1" class="peer sr-only" onchange="applyFilters()">
+                        <div class="text-center py-2 px-1 border border-slate-200 rounded-lg text-sm text-slate-500 font-medium peer-checked:bg-primary-light peer-checked:text-primary peer-checked:border-primary transition-all">$</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="budget" value="2" class="peer sr-only" onchange="applyFilters()">
+                        <div class="text-center py-2 px-1 border border-slate-200 rounded-lg text-sm text-slate-500 font-medium peer-checked:bg-primary-light peer-checked:text-primary peer-checked:border-primary transition-all">$$</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="budget" value="3" class="peer sr-only" onchange="applyFilters()">
+                        <div class="text-center py-2 px-1 border border-slate-200 rounded-lg text-sm text-slate-500 font-medium peer-checked:bg-primary-light peer-checked:text-primary peer-checked:border-primary transition-all">$$$</div>
+                    </label>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Side: Search & Results -->
+        <div class="flex-1 w-full flex flex-col min-w-0">
+            
+            <!-- Search Bar Area -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <input type="text" id="search-input" placeholder="Search hospitals, doctors, or conditions..." class="w-full pl-11 pr-4 py-3 bg-slate-50 border-none rounded-xl focus:ring-2 focus:ring-primary focus:bg-white transition-all outline-none text-sm font-medium" onkeyup="applyFilters()">
+                </div>
+                <button onclick="searchNearby()" class="bg-secondary hover:bg-slate-800 text-white px-6 py-3 rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2 whitespace-nowrap shadow-sm">
+                    <i class="fa-solid fa-location-crosshairs text-primary"></i> Search Nearby
+                </button>
+            </div>
+
+            <!-- Results Header -->
+            <div class="flex items-center justify-between mb-4">
+                <h1 class="text-2xl font-bold text-secondary" id="results-title">Discover Hospitals</h1>
+                <p class="text-sm font-medium text-slate-500"><span id="result-count">0</span> Results</p>
+            </div>
+
+            <!-- Results Grid -->
+            <div id="results-container" class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                <!-- Javascript will populate results here -->
+            </div>
+            
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden flex-col items-center justify-center py-16 bg-white rounded-2xl border border-slate-200 shadow-sm text-center">
+                <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-400 text-3xl mb-4">
+                    <i class="fa-solid fa-stethoscope"></i>
+                </div>
+                <h3 class="text-lg font-bold text-secondary">No results found</h3>
+                <p class="text-slate-500 text-sm mt-1 max-w-xs">We couldn't find any hospitals or doctors matching your current filters.</p>
+                <button onclick="resetFilters()" class="mt-4 text-primary font-bold text-sm hover:underline">Clear all filters</button>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Booking Modal Backdrop -->
+    <div id="booking-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="closeBookingModal()"></div>
+        
+        <!-- Modal Content -->
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl relative z-10 transform scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]" id="booking-content">
+            
+            <!-- Header -->
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white rounded-t-2xl z-20">
+                <h2 class="text-lg font-bold text-secondary">Book Appointment</h2>
+                <button onclick="closeBookingModal()" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <!-- Body -->
+            <div class="px-6 py-6 overflow-y-auto scrollbar-hide">
+                <!-- Hospital/Doctor Info summary -->
+                <div class="flex gap-4 p-4 bg-primary-light/30 rounded-xl mb-6 border border-primary-light">
+                    <img id="modal-img" src="" alt="Doctor" class="w-16 h-16 rounded-lg object-cover bg-white">
+                    <div>
+                        <h4 id="modal-doc-name" class="font-bold text-secondary">Doctor Name</h4>
+                        <p id="modal-hosp-name" class="text-sm font-medium text-primary mb-1">Hospital Name</p>
+                        <p id="modal-spec" class="text-xs text-slate-500">Specialty</p>
+                    </div>
+                </div>
+
+                <form id="booking-form" onsubmit="confirmBooking(event)">
+                    <div class="space-y-4">
+                        <!-- Patient Name -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Patient Full Name</label>
+                            <input type="text" required placeholder="John Doe" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary focus:bg-white outline-none text-sm transition-colors">
+                        </div>
+                        
+                        <!-- Reason -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Reason for visit</label>
+                            <input type="text" required placeholder="General checkup, specific pain, etc." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary focus:bg-white outline-none text-sm transition-colors">
+                        </div>
+
+                        <!-- Date Selection -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Select Date</label>
+                            <input type="date" required id="booking-date" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary focus:bg-white outline-none text-sm transition-colors text-slate-700 cursor-pointer">
+                        </div>
+
+                        <!-- Time Selection -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Available Time Slots</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="time_slot" value="09:00 AM" required class="peer sr-only">
+                                    <div class="text-center py-2 border border-slate-200 rounded-lg text-sm text-slate-600 font-medium peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary transition-all">09:00 AM</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="time_slot" value="11:30 AM" class="peer sr-only">
+                                    <div class="text-center py-2 border border-slate-200 rounded-lg text-sm text-slate-600 font-medium peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary transition-all">11:30 AM</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="time_slot" value="02:00 PM" class="peer sr-only">
+                                    <div class="text-center py-2 border border-slate-200 rounded-lg text-sm text-slate-600 font-medium peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary transition-all">02:00 PM</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="time_slot" value="04:15 PM" class="peer sr-only">
+                                    <div class="text-center py-2 border border-slate-200 rounded-lg text-sm text-slate-600 font-medium peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary transition-all">04:15 PM</div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 rounded-b-2xl sticky bottom-0 z-20 flex gap-3">
+                <button type="button" onclick="closeBookingModal()" class="flex-1 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-lg font-bold text-sm hover:bg-slate-50 transition-colors">Cancel</button>
+                <button type="submit" form="booking-form" class="flex-[2] px-4 py-2.5 bg-primary text-white rounded-lg font-bold text-sm hover:bg-primary-dark transition-colors shadow-sm flex justify-center items-center gap-2">
+                    <i class="fa-regular fa-calendar-check"></i> Confirm Booking
+                </button>
+            </div>
+            
+            <!-- Success Overlay -->
+            <div id="booking-success" class="absolute inset-0 bg-white rounded-2xl z-30 flex flex-col items-center justify-center hidden opacity-0 transition-opacity duration-300">
+                <div class="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center text-3xl mb-4 shadow-sm">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h3 class="text-xl font-bold text-secondary mb-1">Booking Confirmed!</h3>
+                <p class="text-slate-500 text-sm mb-6 text-center px-8">Your appointment has been successfully scheduled. We have sent a confirmation email with details.</p>
+                <button onclick="closeBookingModal()" class="px-8 py-2.5 bg-slate-900 text-white rounded-lg font-bold text-sm hover:bg-slate-800 transition-colors">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Database of Hospitals and Doctors
+        const database = [
+            {
+                id: 1,
+                hospitalName: "Apollo General Hospital",
+                doctorName: "Dr. Sarah Jenkins",
+                specialty: "Cardiology",
+                rating: 4.8,
+                reviews: 342,
+                distance: 2.4, // in km
+                budget: 3, // $$$
+                availableToday: true,
+                emergency24_7: true,
+                image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=300&h=300&fit=crop"
+            },
+            {
+                id: 2,
+                hospitalName: "CityCare Medical Center",
+                doctorName: "Dr. Michael Chen",
+                specialty: "Orthopedics",
+                rating: 4.5,
+                reviews: 156,
+                distance: 5.1,
+                budget: 2, // $$
+                availableToday: false,
+                emergency24_7: false,
+                image: "https://images.unsplash.com/photo-1612349317150-e410f624c427?w=300&h=300&fit=crop"
+            },
+            {
+                id: 3,
+                hospitalName: "Sunrise Pediatric Clinic",
+                doctorName: "Dr. Emily Roberts",
+                specialty: "Pediatrics",
+                rating: 4.9,
+                reviews: 512,
+                distance: 1.2,
+                budget: 1, // $
+                availableToday: true,
+                emergency24_7: false,
+                image: "https://images.unsplash.com/photo-1594824436998-058a23116fc7?w=300&h=300&fit=crop"
+            },
+            {
+                id: 4,
+                hospitalName: "Metro Neurology Institute",
+                doctorName: "Dr. James Wilson",
+                specialty: "Neurology",
+                rating: 3.8,
+                reviews: 89,
+                distance: 8.5,
+                budget: 3, // $$$
+                availableToday: true,
+                emergency24_7: true,
+                image: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=300&h=300&fit=crop"
+            },
+            {
+                id: 5,
+                hospitalName: "Apollo General Hospital",
+                doctorName: "Dr. Olivia Smith",
+                specialty: "Orthopedics",
+                rating: 4.6,
+                reviews: 210,
+                distance: 2.4,
+                budget: 2, // $$
+                availableToday: false,
+                emergency24_7: true,
+                image: "https://images.unsplash.com/photo-1614608682850-e0d6ed316d47?w=300&h=300&fit=crop"
+            },
+            {
+                id: 6,
+                hospitalName: "Westside Health Hub",
+                doctorName: "Dr. David Kumar",
+                specialty: "Cardiology",
+                rating: 4.2,
+                reviews: 134,
+                distance: 4.0,
+                budget: 2, // $$
+                availableToday: true,
+                emergency24_7: false,
+                image: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=300&h=300&fit=crop"
+            }
+        ];
+
+        // Format Budget to symbols
+        const formatBudget = (level) => {
+            if(level === 1) return '<span class="text-green-600 font-bold">$</span><span class="text-slate-300">$$</span>';
+            if(level === 2) return '<span class="text-green-600 font-bold">$$</span><span class="text-slate-300">$</span>';
+            return '<span class="text-green-600 font-bold">$$$</span>';
+        };
+
+        // Render Results HTML
+        function renderCards(data) {
+            const container = document.getElementById('results-container');
+            const emptyState = document.getElementById('empty-state');
+            document.getElementById('result-count').innerText = data.length;
+            
+            container.innerHTML = '';
+
+            if(data.length === 0) {
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            data.forEach(item => {
+                const card = `
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-md hover:border-primary-light transition-all group flex flex-col justify-between">
+                    <div>
+                        <div class="flex gap-4">
+                            <!-- Image -->
+                            <div class="w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border border-slate-100 relative">
+                                <img src="${item.image}" alt="${item.doctorName}" class="w-full h-full object-cover">
+                                ${item.availableToday ? `<div class="absolute top-1 right-1 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>` : ''}
+                            </div>
+                            
+                            <!-- Info -->
+                            <div class="flex-1 min-w-0">
+                                <div class="flex justify-between items-start gap-2">
+                                    <h3 class="font-bold text-lg text-secondary truncate group-hover:text-primary transition-colors">${item.hospitalName}</h3>
+                                    <div class="flex items-center gap-1 bg-amber-50 text-amber-600 px-1.5 py-0.5 rounded text-xs font-bold shrink-0">
+                                        <i class="fa-solid fa-star"></i> ${item.rating}
+                                    </div>
+                                </div>
+                                <p class="font-semibold text-slate-700 text-sm mt-0.5 truncate">${item.doctorName}</p>
+                                <p class="text-primary font-medium text-xs mb-2">${item.specialty}</p>
+                                
+                                <div class="flex items-center gap-3 text-xs text-slate-500">
+                                    <span class="flex items-center gap-1"><i class="fa-solid fa-location-dot"></i> ${item.distance} km away</span>
+                                    <span>•</span>
+                                    <span class="flex items-center gap-1">Fees: ${formatBudget(item.budget)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tags -->
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            ${item.emergency24_7 ? `<span class="bg-red-50 text-red-600 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider border border-red-100"><i class="fa-solid fa-truck-medical mr-1"></i> 24/7 Emergency</span>` : ''}
+                            ${item.availableToday ? `<span class="bg-green-50 text-green-600 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider border border-green-100"><i class="fa-solid fa-calendar-check mr-1"></i> Available Today</span>` : `<span class="bg-slate-50 text-slate-500 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider border border-slate-200"><i class="fa-regular fa-calendar-xmark mr-1"></i> Next Avail: Tmrw</span>`}
+                        </div>
+                    </div>
+                    
+                    <!-- Action -->
+                    <button onclick="openBookingModal(${item.id})" class="mt-5 w-full bg-primary-light/50 text-primary hover:bg-primary hover:text-white border border-primary-light py-2.5 rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2">
+                        Book Appointment <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+                `;
+                container.insertAdjacentHTML('beforeend', card);
+            });
+        }
+
+        // Apply Filters logic
+        function applyFilters() {
+            // Get filter values
+            const searchTxt = document.getElementById('search-input').value.toLowerCase();
+            const availToday = document.getElementById('filter-today').checked;
+            const avail247 = document.getElementById('filter-24-7').checked;
+            const minRating = parseFloat(document.getElementById('filter-rating').value);
+            
+            // Get specialty
+            const specChecked = document.querySelector('input[name="specialty"]:checked');
+            const specialty = specChecked ? specChecked.value : 'All';
+
+            // Get budget (if any checked)
+            const budgetChecked = document.querySelector('input[name="budget"]:checked');
+            const budget = budgetChecked ? parseInt(budgetChecked.value) : null;
+
+            // Filter data array
+            const filteredData = database.filter(item => {
+                // Search match (Hospital name, doctor name, specialty)
+                const matchSearch = item.hospitalName.toLowerCase().includes(searchTxt) || 
+                                    item.doctorName.toLowerCase().includes(searchTxt) || 
+                                    item.specialty.toLowerCase().includes(searchTxt);
+                
+                // Toggles
+                const matchToday = availToday ? item.availableToday : true;
+                const match247 = avail247 ? item.emergency24_7 : true;
+                
+                // Rating
+                const matchRating = item.rating >= minRating;
+                
+                // Specialty
+                const matchSpecialty = specialty === 'All' ? true : item.specialty === specialty;
+                
+                // Budget
+                const matchBudget = budget ? item.budget === budget : true;
+
+                return matchSearch && matchToday && match247 && matchRating && matchSpecialty && matchBudget;
+            });
+
+            // Update UI
+            renderCards(filteredData);
+            
+            // Update Title Context
+            const title = document.getElementById('results-title');
+            if (searchTxt && filteredData.length > 0) {
+                title.innerHTML = `Results for "<span class="text-primary">${searchTxt}</span>"`;
+            } else if (specialty !== 'All') {
+                title.innerText = `${specialty} Specialists`;
+            } else {
+                title.innerText = `Discover Hospitals`;
+            }
+        }
+
+        // Reset Filters
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-today').checked = false;
+            document.getElementById('filter-24-7').checked = false;
+            
+            document.getElementById('filter-rating').value = 3;
+            document.getElementById('rating-display').innerText = '3.0+';
+            
+            document.querySelector('input[name="specialty"][value="All"]').checked = true;
+            
+            const budgetChecked = document.querySelector('input[name="budget"]:checked');
+            if(budgetChecked) budgetChecked.checked = false;
+
+            applyFilters();
+        }
+
+        // Simulate "Search Nearby" GPS location sorting
+        function searchNearby() {
+            const btn = document.querySelector('button[onclick="searchNearby()"]');
+            const originalHTML = btn.innerHTML;
+            
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-primary"></i> Locating...`;
+            
+            setTimeout(() => {
+                btn.innerHTML = `<i class="fa-solid fa-location-dot text-primary"></i> GPS Active`;
+                btn.classList.replace('bg-secondary', 'bg-slate-100');
+                btn.classList.replace('text-white', 'text-slate-800');
+                
+                // Sort array by distance
+                const sortedData = [...database].sort((a, b) => a.distance - b.distance);
+                
+                // We overwrite database order temporarily for demo purposes
+                database.length = 0;
+                database.push(...sortedData);
+                
+                document.getElementById('results-title').innerHTML = `Hospitals <span class="text-primary">Near You</span>`;
+                applyFilters();
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.classList.replace('bg-slate-100', 'bg-secondary');
+                    btn.classList.replace('text-slate-800', 'text-white');
+                }, 3000);
+            }, 800);
+        }
+
+        // --- Booking Modal Logic ---
+        const modal = document.getElementById('booking-modal');
+        const modalContent = document.getElementById('booking-content');
+        const successOverlay = document.getElementById('booking-success');
+
+        function openBookingModal(hospitalId) {
+            // Find data
+            const item = database.find(h => h.id === hospitalId);
+            if(!item) return;
+
+            // Populate Modal Data
+            document.getElementById('modal-img').src = item.image;
+            document.getElementById('modal-doc-name').innerText = item.doctorName;
+            document.getElementById('modal-hosp-name').innerText = item.hospitalName;
+            document.getElementById('modal-spec').innerText = item.specialty;
+
+            // Set default date to today
+            document.getElementById('booking-date').valueAsDate = new Date();
+
+            // Show modal
+            modal.classList.remove('hidden');
+            // trigger reflow
+            void modal.offsetWidth;
+            modal.classList.remove('opacity-0');
+            modalContent.classList.remove('scale-95');
+        }
+
+        function closeBookingModal() {
+            modal.classList.add('opacity-0');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                // reset form and success state
+                document.getElementById('booking-form').reset();
+                successOverlay.classList.add('hidden', 'opacity-0');
+            }, 300);
+        }
+
+        function confirmBooking(e) {
+            e.preventDefault();
+            // Show Success Overlay inside modal
+            successOverlay.classList.remove('hidden');
+            void successOverlay.offsetWidth;
+            successOverlay.classList.remove('opacity-0');
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCards(database);
+        });
+
+    </script>
+</body>
+</html>
